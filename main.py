@@ -1,26 +1,23 @@
 import json,os,re
-W=re.compile(r'[^\W_]+')
+W=re.compile(r'\w+')
 M={'happy':'yay','sad':'sorry','tired':'rest','anxious':'breathe','angry':'vent','excited':'thrilling','lonely':'company','bored':'game'}
 def w(s):return W.findall(s)
-def n(s):return [x for x in w(s) if x[0].isupper() and x!='I']
-for f in sorted(os.listdir('/input')):
- if f.endswith('.in'):
-  d=json.load(open('/input/'+f,encoding='utf-8'))
-  m={x.lower() for x in w(d['message']) if len(x)>2}
+def n(s):return [x for x in w(s)if x[0].isupper()and x!='I']
+for f in os.listdir('/input'):
+ if f[-3:]=='.in':
+  d=json.load(open('/input/'+f,encoding='u8'))
+  g=d['message'];H=d['history']
+  m={x.lower()for x in w(g)if x[2:]}
   k=[]
-  for h in d['history']:
-   if h[:6]=='user: ':
+  for h in H:
+   if h[0]=='u':
     t=h[6:]
-    if m&{x.lower() for x in w(t) if len(x)>2}:
+    if m&{x.lower()for x in w(t)if x[2:]}:
      for x in n(t):
       if x not in k:k.append(x)
-  v=M[d['mood']];r=f"{d['name']}, {v}!"+((' '+' '.join(k)) if k else '')+" I'm here with you."
-  l=''
-  for h in d['history'][::-1]:
-   if h[:11]=='companion: ':l=h[11:];break
-  if [x.lower() for x in w(r)]==[x.lower() for x in w(l)]:r+=' '+v
-  e=[]
-  for x in n(d['message']):
-   if x not in e:e.append(x)
+  v=M[d['mood']];r=f"{d['name']}, {v}! "+' '.join(k)+" I'm here with you."
+  l=next((h[11:]for h in H[::-1]if h[0]=='c'),'')
+  if[x.lower()for x in w(r)]==[x.lower()for x in w(l)]:r+=' '+v
+  e=list(dict.fromkeys(n(g)))
   os.makedirs('/output',exist_ok=True)
-  open('/output/'+f[:-3]+'.out','w',encoding='utf-8').write(json.dumps({'reply':r,'remember':e},ensure_ascii=False)+'\n')
+  open('/output/'+f[:-2]+'out','w').write(json.dumps({'reply':r,'remember':e})+'\n')
